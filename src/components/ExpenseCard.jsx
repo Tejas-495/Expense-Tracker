@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { formatInr } from '../utils/formatCurrency'
 import { isValidCategory, normalizeCategory } from '../utils/category'
+import { TRANSACTION_TYPES, getTransactionType } from '../utils/transactions'
 
 function formatExpenseDate(dateString) {
   const date = new Date(dateString)
@@ -19,6 +20,7 @@ function ExpenseCard({ expense, categories, onUpdateCategory, onAddAmount, onDel
   const [extraAmount, setExtraAmount] = useState('')
   const [selectedCategory, setSelectedCategory] = useState(expense.category)
   const [customCategory, setCustomCategory] = useState('')
+  const isIncome = getTransactionType(expense) === TRANSACTION_TYPES.INCOME
 
   useEffect(() => {
     setSelectedCategory(expense.category)
@@ -53,7 +55,11 @@ function ExpenseCard({ expense, categories, onUpdateCategory, onAddAmount, onDel
   }
 
   return (
-    <article className="rounded-2xl border border-slate-700/80 bg-slate-800/60 p-4 shadow-md shadow-black/10 transition hover:border-slate-600 sm:p-5">
+    <article
+      className={`rounded-2xl border border-slate-700/80 border-l-4 bg-slate-800/60 p-4 shadow-md shadow-black/10 transition hover:border-slate-600 sm:p-5 ${
+        isIncome ? 'border-l-emerald-500' : 'border-l-red-500'
+      }`}
+    >
       <div className="flex items-center justify-between gap-4">
         <div className="min-w-0 flex-1">
           <h3 className="truncate text-lg font-bold tracking-tight text-white">
@@ -94,8 +100,15 @@ function ExpenseCard({ expense, categories, onUpdateCategory, onAddAmount, onDel
           <p className="mt-1 text-xs font-medium text-slate-400">
             {formatExpenseDate(expense.createdAt)}
           </p>
-          <p className="mt-1 text-xl font-bold text-emerald-400">
-            {formatInr(expense.amount)}
+          {expense.description && (
+            <p className="mt-1 text-sm text-slate-300">{expense.description}</p>
+          )}
+          <p
+            className={`mt-1 text-xl font-bold ${
+              isIncome ? 'text-emerald-400' : 'text-red-400'
+            }`}
+          >
+            {isIncome ? '+' : '−'} {formatInr(expense.amount)}
           </p>
         </div>
 
@@ -124,7 +137,7 @@ function ExpenseCard({ expense, categories, onUpdateCategory, onAddAmount, onDel
           onClick={handleAddAmount}
           className="rounded-xl bg-violet-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-violet-500 focus:outline-none focus:ring-2 focus:ring-violet-400"
         >
-          Add to expense
+          Add to {isIncome ? 'income' : 'expense'}
         </button>
       </div>
     </article>

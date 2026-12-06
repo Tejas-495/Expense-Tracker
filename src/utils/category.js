@@ -8,6 +8,30 @@ export const EXPENSE_CATEGORIES = [
   'Entertainment',
 ]
 
+export const INCOME_CATEGORIES = [
+  'Salary',
+  'Freelancing',
+  'Scholarship',
+  'Business',
+  'Gift',
+  'Investment Returns',
+  'Other',
+]
+
+export function getCategoriesForType(type) {
+  return type === 'income' ? INCOME_CATEGORIES : EXPENSE_CATEGORIES
+}
+
+/** Built-in categories for a type plus any custom ones the user already used */
+export function getCategoryOptions(transactions, type) {
+  const custom = transactions
+    .filter((transaction) => (transaction.type ?? 'expense') === type)
+    .map((transaction) => transaction.category)
+    .filter((category) => typeof category === 'string' && category.trim() !== '')
+
+  return [...new Set([...getCategoriesForType(type), ...custom])]
+}
+
 const CATEGORY_KEYWORDS = {
   Food: [
     'food',
